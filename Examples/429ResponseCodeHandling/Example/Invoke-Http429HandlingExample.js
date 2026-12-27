@@ -43,6 +43,13 @@ Node fetch resolves for HTTP error responses instead of throwing for them.
 Because of that, this script checks response.status after each fetch call and
 handles HTTP 429 in the normal response path. Network-level failures still
 throw exceptions and are reported as errors.
+
+The sample URLs use the default API version, 3.0. PSAction1 can select API 4.0
+for ETP. See the matching snippet for regional URL examples. If sharing
+configuration with an already configured PSAction1 session, copy the URI
+returned by Get-Action1BaseUri in PowerShell; it includes the selected API
+version and returns no output when unset. Standalone callers must choose the
+regional host and API version appropriate to their account.
 */
 
 'use strict';
