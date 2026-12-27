@@ -14,6 +14,9 @@ The script reads the response body, looks for details.retry_after, sleeps for
 that server-provided timeout when present, and otherwise falls back to an
 exponential retry delay.
 
+The sample URLs use the default API version, 3.0. PSAction1 can select API 4.0
+for ETP. Choose the API version and regional host appropriate to your account.
+
 .EXAMPLE
 .\Invoke-Http429HandlingExample.ps1 -Uri 'https://example.test/api' -Debug
 
@@ -36,6 +39,23 @@ $headers = @{
 
 Sends 100 GET requests in a row to the /Me endpoint in the North America region.
 Replace <access-token> with a valid API access token before running it.
+
+.EXAMPLE
+$baseUri = Get-Action1BaseUri
+if ([string]::IsNullOrWhiteSpace($baseUri)) {
+    throw 'Configure credentials and region in PSAction1 first.'
+}
+$requestUri = '{0}/Me' -f $baseUri.TrimEnd('/')
+$headers = @{
+    Accept        = 'application/json'
+    Authorization = 'Bearer <access-token>'
+}
+.\Invoke-Http429HandlingExample.ps1 -Uri $requestUri -Headers $headers
+
+Uses an already configured PSAction1 session to select the regional API URI.
+Get-Action1BaseUri includes the selected API version, does not configure a
+region, and returns no output when the module's base URI is unset. Supply a
+valid access token for that URI. The HTTP retry example remains standalone.
 #>
 
 [CmdletBinding()]
@@ -259,8 +279,8 @@ function Get-Example429RetryDelay {
 
     .DESCRIPTION
     Prefers a positive details.retry_after value from the response JSON.
-    When the response does not provide that value, it returns an exponential
-    fallback delay based on the retry count and base delay.
+    When the response does not provide a valid value, returns an exponential
+    fallback delay.
     #>
     param(
         [Parameter()]
@@ -358,19 +378,42 @@ function Invoke-ExampleRequestWith429Retry {
             return $response.Content
         }
         catch {
-            $exceptionResponse = $_.Exception.Response
+            $requestError = $_
+            $exceptionResponse = $null
             $statusCode = $null
 
-            if ($exceptionResponse) {
-                $statusCode = [int]$exceptionResponse.StatusCode
+            if ($requestError.Exception.PSObject.Properties['Response']) {
+                $exceptionResponse = $requestError.Exception.Response
+            }
+
+            if (
+                $null -ne $exceptionResponse -and
+                $exceptionResponse.PSObject.Properties['StatusCode']
+            ) {
+                $statusCode = $exceptionResponse.StatusCode -as [int]
             }
 
             $responseContent = Get-ExampleWebResponseContent `
                 -Response $exceptionResponse `
-                -ErrorRecord $_
+                -ErrorRecord $requestError
             $errorDetails = Get-ExampleJsonPropertyValue `
                 -JsonContent $responseContent `
                 -PropertyName 'details'
+
+            if ($null -eq $statusCode) {
+                $responseStatus = Get-ExampleJsonPropertyValue `
+                    -JsonContent $responseContent `
+                    -PropertyName 'status'
+                $parsedStatusCode = 0
+                $hasStatusCode = [int]::TryParse(
+                    [string]$responseStatus,
+                    [ref]$parsedStatusCode
+                )
+
+                if ($hasStatusCode) {
+                    $statusCode = $parsedStatusCode
+                }
+            }
 
             if ([string]::IsNullOrWhiteSpace($responseContent)) {
                 $responseContent = '<empty response content>'
@@ -400,7 +443,7 @@ function Invoke-ExampleRequestWith429Retry {
                     $retry429Count, $retryTimeout
                 )
 
-                Start-Sleep -Seconds $retryTimeout
+                Start-Sleep -Seconds $retryTimeout -ErrorAction Stop
                 continue
             }
 
