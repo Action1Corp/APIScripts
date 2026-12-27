@@ -9,10 +9,19 @@ Replace <TOKEN> with a valid API access token before running the snippet.
 The URL is only an example. Build it as: <region base URL> + <endpoint path>.
 
 Region base URL examples:
-NorthAmerica   https://app.action1.com/api/3.0
-NorthAmerica-2 https://app.na-2.action1.com/api/3.0
-Europe         https://app.eu.action1.com/api/3.0
-Australia      https://app.au.action1.com/api/3.0
+NorthAmerica  https://app.action1.com/api/3.0
+NorthAmerica2 https://app.na-2.action1.com/api/3.0
+NorthAmerica3 https://app.na-3.action1.com/api/3.0
+Europe        https://app.eu.action1.com/api/3.0
+Europe2       https://app.eu-2.action1.com/api/3.0
+Australia     https://app.au.action1.com/api/3.0
+UnitedKingdom https://app.uk.action1.com/api/3.0
+
+These URLs use the default API version, 3.0. PSAction1 can select API 4.0 for
+ETP. If sharing configuration with an already configured PSAction1 session,
+copy the URI returned by Get-Action1BaseUri in PowerShell; it includes the
+selected API version and returns no output when unset. Standalone callers
+must choose the regional host and API version appropriate to their account.
 
 Values to replace or tune:
 <TOKEN>                  API access token.

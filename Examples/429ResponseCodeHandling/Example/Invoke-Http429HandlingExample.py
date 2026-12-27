@@ -38,6 +38,13 @@ This script uses requests.Response.raise_for_status() so HTTP error responses
 are handled through requests.exceptions.HTTPError. For HTTP 429, the exception
 still contains the response object, so the retry logic can read the status code
 and response body before deciding whether to sleep and retry.
+
+The sample URLs use the default API version, 3.0. PSAction1 can select API 4.0
+for ETP. See the matching snippet for regional URL examples. If sharing
+configuration with an already configured PSAction1 session, copy the URI
+returned by Get-Action1BaseUri in PowerShell; it includes the selected API
+version and returns no output when unset. Standalone callers must choose the
+regional host and API version appropriate to their account.
 """
 
 import argparse
