@@ -1,3 +1,10 @@
+# Action1 Public Repository Material
+# Subject to TERMS_OF_USE.md (https://github.com/Action1Corp/APIScripts/blob/main/TERMS_OF_USE.md)
+# Provided AS IS
+# Use at your own risk
+# Review and test before production deployment
+# © Action1 Corporation
+
 <#
 .SYNOPSIS
 Shows a standalone HTTP 429 retry handling pattern.
