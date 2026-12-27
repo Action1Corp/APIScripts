@@ -1,11 +1,11 @@
 # Name: Update-Action1EndpointCustomAttributeFromAD.ps1
 # Description: Copies an Active Directory computer attribute to an Action1 custom attribute.
 
-# Documentation: https://www.action1.com/documentation/add-custom-packages-to-app-store/
+# Documentation: https://www.action1.com/documentation/custom-attributes/
 # Use Action1 Roadmap system (https://roadmap.action1.com/) to submit feedback or enhancement requests.
 
 # Action1 Public Repository Material
-# Subject to TERMS_OF_USE.md (https://github.com/Action1Corp/PSAction1/blob/main/TERMS_OF_USE.md)
+# Subject to TERMS_OF_USE.md (https://github.com/Action1Corp/APIScripts/blob/main/TERMS_OF_USE.md)
 # Provided AS IS
 # Use at your own risk
 # Review and test before production deployment
